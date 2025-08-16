@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=380, initial-scale=1.0">
+  <title>Modern CSS Car Racing Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #181e29;
+      color: #fff;
+      transition: background 0.4s, color 0.4s;
+    }
+    body.light {
+      background: #f3f6fc;
+      color: #212334;
+    }
+    h1 {
+      margin: 12px;
+    }
+    #gameArea {
+      position: relative;
+      width: 350px;
+      height: 600px;
+      background: linear-gradient(to bottom, #343e54 60%, #171a23 100%);
+      overflow: hidden;
+      border: 4px solid #192139;
+      border-radius: 14px;
+      box-shadow: 0 8px 40px #212b5040, 0 0 0 5px #fff1 inset;
+      margin-bottom: 10px;
+    }
+    /* Road shoulders */
+    #gameArea::before, #gameArea::after {
+      content: '';
+      position: absolute;
+      top: 0; width: 22px; height: 100%;
+      background: linear-gradient(#8e7f67, #b4a287 80%);
+      z-index: 1;
+      border-top-left-radius: 14px;
+      border-bottom-left-radius: 14px;
+    }
+    #gameArea::before { left: 0; }
+    #gameArea::after {
+      left: auto; right: 0;
+      border-radius: 0 14px 14px 0;
+    }
+    /* Lane dividers */
+    .laneDivider {
+      position: absolute;
+      left: 33.33%;
+      width: 6px;
+      height: 74px;
+      border-radius: 4px;
+      background: linear-gradient(
+        180deg,#fffc9e 60%,#ffe572 85%,#fde252 99%
+      );
+      opacity: 0.95;
+      filter: drop-shadow(0 0 10px #ff9);
+      z-index: 2;
+    }
+    .laneDivider2 { left: 66.47%; }
+    /* Car Styles */
+    .car, .enemy {
+      --car-main: #e83b39;
+      --car-top: #ac1717;
+      --glass: #b4ecfc;
+      --shadow: #2f233a40;
+      position: absolute;
+      width: 46px; 
+      height: 80px;
+      z-index: 10;
+      top: 500px;
+      left: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.3s;
+    }
+    .car {
+      box-shadow: 0 1px 13px 0 #fd7e7e90, 0 7px 36px #000b;
+    }
+    .enemy {
+      --car-main: #187ee7;
+      --car-top: #1558af;
+      --glass: #ceeaff;
+      top: -100px;
+      box-shadow: 0 8px 30px #0005, 0 2px 14px #347cff40;
+    }
+    .car.red        { --car-main:#e63946; --car-top:#83201f;}
+    .car.green      { --car-main:#63e662; --car-top:#118c17;}
+    .car.yellow     { --car-main:#ffe266; --car-top:#b39d1e;}
+    .enemy.blue     { --car-main:#2196f3;  --car-top:#0c3b8e;}
+    .enemy.purple   { --car-main:#a352e8; --car-top:#38145c;}
+    .enemy.orange   { --car-main:#fe8744; --car-top:#99470c;}
+    /* CSS car body parts */
+    .carBody {
+      position:absolute;
+      left: 0; top: 0;
+      width:46px; height:80px;
+      z-index:1;
+      background: linear-gradient(180deg,
+        var(--car-main) 43%, var(--car-top) 95%);
+      border-radius: 12px 12px 22px 22px / 18px 18px 34px 34px;
+      box-shadow: 0 3px 10px #0006;
+      border: 2.8px solid #fff2;
+    }
+    .windshield {
+      position: absolute;
+      top: 12px; left: 10px;
+      width:26px; height:18px;
+      background: linear-gradient(120deg,var(--glass) 80%,#65a3db 100%);
+      border-radius: 7px 7px 12px 12px;
+      box-shadow: 0 3px 8px #fff5, 0 0 0 2px #fff7;
+      z-index: 9;
+      border: 2px solid #9ad0f055;
+    }
+    .roof {
+      position: absolute;
+      top: 34px; left: 8px;
+      width:30px; height:19px;
+      background: linear-gradient(180deg,#fff7 30%,#2a3140 90%);
+      border-radius: 9px 9px 8px 8px;
+      z-index:8;
+    }
+    .bonnet {
+      position: absolute;
+      top: 0px; left: 6.2px;
+      width: 33px; height: 22px;
+      background: linear-gradient(180deg,var(--car-top),transparent 90%);
+      border-radius: 15px 15px 19px 19px / 17px 17px 5px 5px;
+      opacity: 0.75;
+      z-index: 7;
+    }
+    .wheel {
+      position: absolute;
+      width: 11px; height: 23px;
+      background: linear-gradient(90deg,#333 45%,#bbb 100%);
+      border-radius: 8px 8px 10px 10px;
+      bottom: 7px;
+      z-index: 16;
+      left: 2px;
+      box-shadow: 0 0 3px #0003;
+    }
+    .wheel.right { left: 33px;}
+    .wheel.top { top: 6.5px; bottom: auto; }
+    .wheel.bottom { top: auto; bottom: 7px;}
+    .grill {
+      position:absolute;
+      width:18px;height:9px;left:14px;top:71px;
+      background:linear-gradient(180deg,#ddd 65%,#999 100%);
+      border-radius: 4px 4px 14px 14px/4px 4px 9px 9px;
+      opacity:0.85;
+      z-index:12;
+      box-shadow:0 0 3px #64646644;
+    }
+    .headlight {
+      position:absolute;width:8px;height:13px;
+      top:2px;
+      background:linear-gradient(105deg,#fdf3a8,#fff5df 85%);
+      border-radius:60% 60% 30% 30%;
+      filter:blur(0.2px) brightness(1.2);
+      opacity:.76;
+      left:4.2px;
+    }
+    .headlight.right { left:auto; right: 4.2px;}
+    .stripe {
+      position: absolute;
+      width:4.7px; height:36px; left:20.5px; top:18px;
+      background: linear-gradient(180deg, #f7f8ff 40%, #fbe9e9 80%, transparent 100%);
+      border-radius:3px;
+      opacity:0.51;
+      z-index:29;
+    }
+
+    /* Scoreboard and game over */
+    #scoreBoard {
+      margin: 13px 0 8px 0;
+      font-size: 1.13em;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    #gameOver {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(16,22,41,0.92);
+      color: #fff;
+      padding: 24px 32px 14px 32px;
+      border-radius: 11px;
+      box-shadow: 0 6px 20px #003e9830;
+      display: none;
+      z-index: 99;
+      text-align: center;
+    }
+    body.light #gameOver {
+      background:#eef5ffdd;
+      color:#223;
+    }
+    #restartBtn {
+      margin-top: 13px;
+      padding: 11px 30px;
+      background: linear-gradient(90deg,#ec3636 40%, #ffdc64 120%);
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.07em;
+      box-shadow: 0 3px 12px #faebbb60;
+      cursor: pointer;
+      transition: background 0.19s;
+    }
+    #restartBtn:hover { background: linear-gradient(80deg,#ffdc64,#e53f3f);}
+    #themeToggle {
+      margin: 7px 0 7px 0;
+      padding: 8px 18px;
+      background: linear-gradient(90deg,#222,#697bbc 80%);
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    body.light #themeToggle {
+      background: linear-gradient(80deg,#d8e0f1,#fad166);
+      color: #234;
+    }
+    #carSelect {
+      margin: 6px 0 0 0;
+      padding: 7px 15px;
+      font-size: 1em;
+      border-radius:5px;
+      border: 1px solid #eee;
+      background: #fff3dd;
+      color: #1e2127;
+      font-weight: bold;
+      box-shadow: 0 1px 8px #ffd24042;
+    }
+    @media (max-width:440px) {
+      #gameArea { width: 97vw; min-width: 220px;}
+      #scoreBoard { font-size: 0.97em; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🚗 Modern CSS Car Racing</h1>
+  <button id="themeToggle">Toggle Dark/Light Mode</button>
+  <select id="carSelect">
+    <option value="red" selected>Red Car</option>
+    <option value="green">Green Car</option>
+    <option value="yellow">Yellow Car</option>
+  </select>
+  <div id="gameArea"></div>
+  <div id="scoreBoard">Distance: 0 | Score: 0</div>
+  <div id="gameOver">
+    <h2>Game Over</h2>
+    <p id="finalStats"></p>
+    <button id="restartBtn">Restart</button>
+  </div>
+<script>
+const gameArea = document.getElementById("gameArea");
+const scoreBoard = document.getElementById("scoreBoard");
+const gameOverScreen = document.getElementById("gameOver");
+const finalStats = document.getElementById("finalStats");
+const restartBtn = document.getElementById("restartBtn");
+const themeToggle = document.getElementById("themeToggle");
+const carSelect = document.getElementById("carSelect");
+let playerCar, lines = [], enemies = [], score = 0, distance = 0, speed = 6.1;
+let keys = {}, gameInterval, gameRunning = false, laneCount=3;
+const LANE_W = 100, ROAD_LEFT = 26, ROAD_TOP = 0, GAME_H=600, GAME_W=350;
+
+// Theme switch
+themeToggle.onclick = () => document.body.classList.toggle("light");
+
+// --- Lane divider animation ---
+function spawnLaneDividers() {
+  // Remove old
+  document.querySelectorAll('.laneDivider').forEach(e=>e.remove());
+  // Each divider for lane 1 and 2
+  for (let lane=1; lane<laneCount; ++lane) {
+    for(let y=-60;y<GAME_H;y+=110) {
+      let d=document.createElement('div');
+      d.className = 'laneDivider'+(lane==2?' laneDivider2':'');
+      d.style.left = (ROAD_LEFT + lane*LANE_W - 3)+'px';
+      d.style.top = (y)+'px';
+      gameArea.appendChild(d);
+    }
+  }
+}
+
+// --- Car fragments ---
+function createCSSCar(className) {
+  const el=document.createElement('div');
+  el.className = className;
+  // All cars/enemies share body shape, but colors are CSS vars set by class
+  el.innerHTML = `
+    <div class="carBody"></div>
+    <div class="windshield"></div>
+    <div class="roof"></div>
+    <div class="bonnet"></div>
+    <div class="stripe"></div>
+    <div class="grill"></div>
+    <div class="wheel top"></div>
+    <div class="wheel top right"></div>
+    <div class="wheel bottom"></div>
+    <div class="wheel bottom right"></div>
+    <div class="headlight"></div>
+    <div class="headlight right"></div>
+  `;
+  return el;
+}
+
+// --- Player car spawn/move ---
+function spawnPlayerCar(color="red") {
+  if(playerCar) playerCar.remove();
+  playerCar = createCSSCar('car '+color);
+  playerCar.style.left = (ROAD_LEFT + LANE_W*1 + (LANE_W-46)/2)+'px';
+  playerCar.style.top = '500px';
+  playerCar.dataset.lane = 1;
+  gameArea.appendChild(playerCar);
+}
+
+// --- Enemy car spawn ---
+function spawnEnemy() {
+  if (!gameRunning) return;
+  const enemyColors = ["blue","purple","orange"];
+  let lane = Math.floor(Math.random()*3);
+  let left = ROAD_LEFT + lane*LANE_W + (LANE_W-46)/2;
+  let color = enemyColors[Math.floor(Math.random()*enemyColors.length)];
+  let en = createCSSCar('enemy '+color);
+  en.style.top = "-90px";
+  en.style.left = left+"px";
+  en.dataset.lane = lane;
+  en.dataset.speed = (speed + Math.random()*2.6).toFixed(2);
+  gameArea.appendChild(en);
+  enemies.push(en);
+}
+let enemyIntervalObj;
+function startEnemyInterval(){
+  if(enemyIntervalObj) clearInterval(enemyIntervalObj);
+  enemyIntervalObj = setInterval(spawnEnemy, 1450);
+}
+
+// --- Road lines animation ---
+function moveLaneDividers() {
+  document.querySelectorAll('.laneDivider').forEach(div => {
+    let top = parseInt(div.style.top);
+    top+=speed;
+    if (top > GAME_H) top = -90;
+    div.style.top = top+'px';
+  });
+}
+
+// --- Enemy movement ---
+function moveEnemies() {
+  enemies.forEach((en,idx) => {
+    let t = parseInt(en.style.top);
+    let vel= parseFloat(en.dataset.speed);
+    t += vel;
+    en.style.top = t+"px";
+    // Remove if passed
+    if (t > GAME_H+100) {
+      en.remove(); enemies.splice(idx,1);
+      score += 6;
+    }
+    // Collision detection
+    if (isCollide(playerCar, en)) endGame();
+  });
+}
+
+// --- Car movement ---
+function moveCar() {
+  let left = parseInt(playerCar.style.left), top = parseInt(playerCar.style.top), lane = parseInt(playerCar.dataset.lane);
+  // Lanes only by left/right
+  if((keys["ArrowLeft"]||keys["a"]) && lane>0){
+    lane--; left = (ROAD_LEFT+LANE_W*lane+(LANE_W-46)/2); playerCar.dataset.lane=lane; keys["ArrowLeft"]=keys["a"]=false;
+  }
+  if((keys["ArrowRight"]||keys["d"]) && lane<2){
+    lane++; left = (ROAD_LEFT+LANE_W*lane+(LANE_W-46)/2); playerCar.dataset.lane=lane; keys["ArrowRight"]=keys["d"]=false;
+  }
+  // Up/down = mild vertical wiggle
+  if(keys["ArrowUp"]||keys["w"]) top-=7;
+  if(keys["ArrowDown"]||keys["s"]) top+=7;
+  if(top<30) top=30;
+  if(top>GAME_H-86) top=GAME_H-86;
+  playerCar.style.left = left+"px";
+  playerCar.style.top = top+"px";
+}
+
+function isCollide(a, b) {
+  let aRect = a.getBoundingClientRect();
+  let bRect = b.getBoundingClientRect();
+  return !(
+    aRect.top > bRect.bottom-12 ||
+    aRect.bottom < bRect.top+12 ||
+    aRect.right < bRect.left+6 ||
+    aRect.left > bRect.right-6
+  );
+}
+
+function startGame() {
+  gameArea.innerHTML = "";
+  score = distance = 0;
+  speed = 6.1;
+  enemies = [];
+  spawnLaneDividers();
+  spawnPlayerCar(carSelect.value);
+  startEnemyInterval();
+  gameRunning = true;
+  gameInterval = requestAnimationFrame(gameLoop);
+}
+
+function gameLoop() {
+  if (!gameRunning) return;
+  moveLaneDividers();
+  moveEnemies();
+  moveCar();
+  distance++;
+  score += 0.1;
+  scoreBoard.innerText = `Distance: ${Math.floor(distance)} | Score: ${Math.floor(score)}`;
+  gameInterval = requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+  gameRunning = false;
+  clearInterval(enemyIntervalObj);
+  cancelAnimationFrame(gameInterval);
+  finalStats.innerText = `Distance: ${Math.floor(distance)} | Score: ${Math.floor(score)}`;
+  gameOverScreen.style.display = "block";
+}
+
+restartBtn.onclick = () => {
+  gameOverScreen.style.display = "none";
+  startGame();
+};
+
+carSelect.onchange = ()=>{ if(gameRunning) spawnPlayerCar(carSelect.value); };
+
+// Keyboard controls
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// --- Initial game start ---
+startGame();
+</script>
+</body>
+</html>
